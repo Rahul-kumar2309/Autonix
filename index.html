@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Autonix – Cyber-Physical Rescue IoT Command Center Dashboard. Real-time telemetry, live vision feed, and fire detection." />
+  <title>Autonix | Cyber-Physical Rescue System</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'neon-cyan':    '#00f5ff',
+            'neon-green':   '#39ff14',
+            'neon-red':     '#ff2020',
+            'neon-blue':    '#1a6fff',
+            'neon-purple':  '#bf5af2',
+            'neon-amber':   '#ffb800',
+            'panel-bg':     '#070b12',
+            'panel-border': '#0ff2',
+          },
+          fontFamily: {
+            orbitron: ['Orbitron', 'sans-serif'],
+            mono:     ['Share Tech Mono', 'monospace'],
+            rajdhani: ['Rajdhani', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="bg-[#060a10] text-white font-rajdhani overflow-hidden select-none" id="app-root">
+
+  <!-- Scanline overlay -->
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <!-- ═══════════════════ HEADER ═══════════════════ -->
+  <header class="header-bar" id="main-header">
+
+    <!-- Logo Block -->
+    <div class="logo-block">
+      <div class="logo-icon" aria-label="Autonix Logo">
+        <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
+          <polygon points="24,2 46,13 46,35 24,46 2,35 2,13" stroke="#ff2020" stroke-width="2.5" fill="#1a0505"/>
+          <!-- Rover silhouette -->
+          <rect x="12" y="22" width="24" height="12" rx="2" fill="#ff2020" opacity="0.9"/>
+          <rect x="10" y="24" width="4" height="8" rx="1" fill="#ff4444"/>
+          <rect x="34" y="24" width="4" height="8" rx="1" fill="#ff4444"/>
+          <circle cx="17" cy="20" r="3" fill="#ff2020"/>
+          <circle cx="31" cy="20" r="3" fill="#ff2020"/>
+          <rect x="20" y="14" width="8" height="8" rx="1" fill="#cc0000"/>
+          <line x1="24" y1="14" x2="24" y2="8" stroke="#ff6060" stroke-width="1.5"/>
+          <circle cx="24" cy="7" r="2" fill="#ff2020"/>
+        </svg>
+      </div>
+      <div class="logo-text-block">
+        <h1 class="logo-title font-orbitron">Autonix</h1>
+        <p class="logo-subtitle">– Cyber-Physical Rescue System</p>
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="system-status-block">
+      <span class="status-dot" id="status-dot" aria-label="System Status"></span>
+      <span class="status-label font-orbitron" id="status-label">SYSTEM ONLINE</span>
+      <div class="heartbeat-line" aria-hidden="true">
+        <svg viewBox="0 0 160 30" preserveAspectRatio="none" width="160" height="30">
+          <polyline class="heartbeat-poly" points="0,15 20,15 28,5 36,25 44,5 52,25 60,15 80,15 88,8 92,22 96,8 100,22 104,15 160,15"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Clock Block -->
+    <div class="clock-block">
+      <div class="clock-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00f5ff" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12,6 12,12 16,14"/>
+        </svg>
+      </div>
+      <div class="clock-main">
+        <span class="digital-clock font-orbitron" id="digital-clock" aria-live="polite">00:00:00</span>
+        <span class="clock-date font-rajdhani" id="clock-date">-- --- ----</span>
+      </div>
+      <div class="wifi-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#00f5ff" stroke-width="1.5">
+          <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+          <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+          <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+          <circle cx="12" cy="20" r="1" fill="#00f5ff"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════ MAIN GRID ═══════════════════ -->
+  <main class="dashboard-grid" id="dashboard-main">
+
+    <!-- ─────────── LEFT COLUMN: TELEMETRY ─────────── -->
+    <aside class="left-column" id="left-telemetry" aria-label="Rover Telemetry">
+
+      <!-- Column Header -->
+      <div class="col-header">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#00f5ff" stroke-width="2">
+          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+          <polyline points="17 6 23 6 23 12"/>
+        </svg>
+        <span class="col-header-text font-orbitron">ROVER TELEMETRY</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#00f5ff" stroke-width="2">
+          <polyline points="1 6 10.5 15.5 15.5 10.5 23 18"/>
+          <polyline points="7 6 1 6 1 12"/>
+        </svg>
+      </div>
+
+      <!-- Card: Target Distance -->
+      <div class="telem-card" id="card-distance">
+        <div class="telem-card-header">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#00f5ff" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+            <line x1="22" y1="12" x2="18" y2="12" stroke="#00f5ff"/><line x1="6" y1="12" x2="2" y2="12" stroke="#00f5ff"/>
+          </svg>
+          <span class="telem-label font-rajdhani">TARGET DISTANCE</span>
+        </div>
+        <div class="distance-display">
+          <span class="distance-value font-orbitron" id="distance-value">15</span>
+          <span class="distance-unit font-rajdhani">cm</span>
+        </div>
+        <!-- Range slider track -->
+        <div class="range-track" aria-label="Distance: 15 of 50 cm">
+          <div class="range-labels font-mono">
+            <span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span>
+          </div>
+          <div class="range-bar">
+            <div class="range-fill" id="distance-fill" style="width:30%"></div>
+            <div class="range-thumb" id="distance-thumb" style="left:30%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card: LPG / Smoke Level (MQ-6 Gas Sensor) -->
+      <div class="telem-card" id="card-gas">
+        <div class="telem-card-header">
+          <!-- Gas cloud icon -->
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffb800" stroke-width="1.5">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            <path d="M9 13h.01M12 15h.01M15 13h.01" stroke="#ffb800" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="telem-label font-rajdhani">LPG / SMOKE LEVEL</span>
+        </div>
+        <div class="distance-display">
+          <span class="font-orbitron" id="gas-level-display"
+                style="font-size:2.4rem;font-weight:900;line-height:1;color:var(--amber);text-shadow:0 0 8px #ffb800,0 0 20px #ffb80066;">
+            450
+          </span>
+          <span class="distance-unit font-rajdhani" style="color:var(--amber);">ppm</span>
+        </div>
+        <!-- Gas level progress bar (0–4095 ADC full scale) -->
+        <div class="range-track" aria-label="Gas Level">
+          <div class="range-labels font-mono">
+            <span>0</span><span>1024</span><span>2048</span><span>3072</span><span>4095</span>
+          </div>
+          <div class="range-bar" style="background:#2a1a00;">
+            <div id="gas-level-bar"
+                 style="height:100%;width:11%;border-radius:3px;
+                        background:linear-gradient(90deg,#7a4d00,var(--amber));
+                        box-shadow:0 0 6px var(--amber);
+                        transition:width 0.6s ease,background 0.4s ease;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card: Radar Status -->
+      <div class="telem-card" id="card-radar">
+        <div class="telem-card-header">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#39ff14" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/>
+            <line x1="12" y1="12" x2="20" y2="6" stroke="#39ff14" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span class="telem-label font-rajdhani">RADAR STATUS</span>
+        </div>
+        <div class="radar-status-row">
+          <!-- Mini radar graphic -->
+          <div class="mini-radar" id="mini-radar" aria-hidden="true">
+            <div class="radar-ring r1"></div>
+            <div class="radar-ring r2"></div>
+            <div class="radar-ring r3"></div>
+            <div class="radar-sweep"></div>
+            <div class="radar-blip b1"></div>
+            <div class="radar-blip b2"></div>
+          </div>
+          <div class="radar-status-text">
+            <span class="radar-locked font-orbitron" id="radar-status-text">LOCKED</span>
+            <div class="waveform-line" aria-hidden="true">
+              <svg viewBox="0 0 120 20" preserveAspectRatio="none" width="100%" height="16">
+                <polyline class="wave-poly-green" points="0,10 10,4 20,16 30,4 40,16 50,10 60,4 70,16 80,4 90,16 100,10 110,4 120,10"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- Card: Acoustic Weapon -->
+      <div class="telem-card" id="card-acoustic">
+        <div class="telem-card-header">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#bf5af2" stroke-width="1.5">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <span class="telem-label font-rajdhani">ACOUSTIC WEAPON</span>
+        </div>
+        <span class="acoustic-status font-orbitron" id="acoustic-status">STANDBY</span>
+        <!-- Sound bars -->
+        <div class="sound-bars" aria-hidden="true" id="sound-bars">
+          <div class="sbar" style="--h:30%"></div><div class="sbar" style="--h:60%"></div>
+          <div class="sbar" style="--h:45%"></div><div class="sbar" style="--h:80%"></div>
+          <div class="sbar" style="--h:55%"></div><div class="sbar" style="--h:70%"></div>
+          <div class="sbar" style="--h:40%"></div><div class="sbar" style="--h:90%"></div>
+          <div class="sbar" style="--h:50%"></div><div class="sbar" style="--h:65%"></div>
+          <div class="sbar" style="--h:35%"></div><div class="sbar" style="--h:75%"></div>
+        </div>
+      </div>
+
+      <!-- Card: Flame Radar Status -->
+      <div class="telem-card" id="card-flame">
+        <div class="telem-card-header">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ff2020" stroke-width="1.5">
+            <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3Z" />
+          </svg>
+          <span class="telem-label font-rajdhani">FLAME RADAR STATUS</span>
+        </div>
+        
+        <!-- 5 Grid Blocks for flame directions -->
+        <div class="grid grid-cols-5 gap-1.5 my-2">
+          <div id="flame-l2" class="border border-red-950/40 bg-red-950/10 text-red-900/60 text-center py-1 rounded-sm text-[0.65rem] font-orbitron transition-all duration-300">L2</div>
+          <div id="flame-l1" class="border border-red-950/40 bg-red-950/10 text-red-900/60 text-center py-1 rounded-sm text-[0.65rem] font-orbitron transition-all duration-300">L1</div>
+          <div id="flame-c"  class="border border-red-950/40 bg-red-950/10 text-red-900/60 text-center py-1 rounded-sm text-[0.65rem] font-orbitron transition-all duration-300">C</div>
+          <div id="flame-r1" class="border border-red-950/40 bg-red-950/10 text-red-900/60 text-center py-1 rounded-sm text-[0.65rem] font-orbitron transition-all duration-300">R1</div>
+          <div id="flame-r2" class="border border-red-950/40 bg-red-950/10 text-red-900/60 text-center py-1 rounded-sm text-[0.65rem] font-orbitron transition-all duration-300">R2</div>
+        </div>
+
+        <!-- Analog center intensity progress bar -->
+        <div class="range-track mt-1" aria-label="Flame Intensity">
+          <div class="range-labels font-mono">
+            <span>0</span><span>INTENSITY</span><span>4095</span>
+          </div>
+          <div class="range-bar" style="background:#2a0505;">
+            <div id="flame-intensity-bar"
+                 style="height:100%;width:0%;border-radius:3px;
+                        background:linear-gradient(90deg,#8a0000,var(--red));
+                        box-shadow:0 0 6px var(--red);
+                        transition:width 0.4s ease;">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ─────────── CENTER COLUMN ─────────── -->
+    <section class="center-column" id="center-col" aria-label="Vision Feed and System Status">
+
+      <!-- Vision Feed Panel -->
+      <div class="vision-panel" id="vision-panel">
+        <div class="vision-header">
+          <div class="vision-header-left">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#00f5ff" stroke-width="1.8">
+              <path d="M23 7 16 12 23 17V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+            </svg>
+            <span class="vision-title font-orbitron">LIVE VISION FEED</span>
+          </div>
+
+          <!-- Camera Switcher controls -->
+          <div class="flex items-center gap-1.5 bg-black/40 border border-panel-border rounded px-1.5 py-0.5" id="camera-switcher" style="font-size:0.6rem; z-index:30;">
+            <button id="cam-btn-esp" class="font-orbitron px-2 py-0.5 rounded-sm bg-neon-cyan/20 text-neon-cyan border border-neon-cyan/30 transition-all duration-200">ESP-CAM</button>
+            <button id="cam-btn-laptop" class="font-orbitron px-2 py-0.5 rounded-sm text-[#7090a0] hover:text-white transition-all duration-200">LAPTOP-CAM</button>
+          </div>
+
+          <div class="rec-indicator">
+            <span class="rec-dot" aria-hidden="true"></span>
+            <span class="rec-text font-orbitron">REC</span>
+          </div>
+        </div>
+
+        <!-- Feed container -->
+        <div class="feed-container" id="feed-container">
+          <img src="/video_feed" id="ai-feed" style="width: 100%; height: 100%; object-fit: contain; border-radius: 5px; z-index: 10;">
+          
+          <!-- Camera transition loader -->
+          <div id="feed-loader" class="absolute inset-0 bg-[#060a10]/80 z-20 flex flex-col items-center justify-center transition-opacity duration-300 pointer-events-none opacity-0">
+            <div class="w-8 h-8 border-2 border-neon-cyan border-t-transparent rounded-full animate-spin"></div>
+            <span class="font-orbitron text-[0.6rem] text-neon-cyan mt-3 tracking-widest">INITIALIZING CAMERA SOURCE...</span>
+          </div>
+          <!-- HUD Overlay Info -->
+          <div class="hud-overlay">
+            <div class="hud-info font-mono">
+              <div><span class="hud-key">MODE</span><span class="hud-val">AUTO</span></div>
+              <div><span class="hud-key">ZOOM</span><span class="hud-val">1.2x</span></div>
+              <div><span class="hud-key">GPS</span><span class="hud-val" id="hud-gps">22.59N<br/>88.39E</span></div>
+              <div><span class="hud-key">TEMP</span><span class="hud-val" id="hud-temp">48°C</span></div>
+            </div>
+          </div>
+
+          <!-- Central Crosshair -->
+          <div class="crosshair" aria-label="Camera Crosshair">
+            <div class="ch-h"></div><div class="ch-v"></div>
+            <div class="ch-tl"></div><div class="ch-tr"></div>
+            <div class="ch-bl"></div><div class="ch-br"></div>
+          </div>
+
+          <!-- Fire Detection Bounding Box -->
+          <div class="fire-bbox" id="fire-bbox" aria-live="assertive">
+            <div class="fire-bbox-label font-orbitron">
+              🔥 FIRE DETECTED
+            </div>
+            <div class="fire-bbox-inner">
+              <div class="fire-visual" aria-hidden="true">
+                <div class="fire-flame f1"></div>
+                <div class="fire-flame f2"></div>
+                <div class="fire-flame f3"></div>
+              </div>
+            </div>
+            <div class="fire-confidence font-orbitron">
+              <span class="conf-pct" id="conf-pct">99%</span> CONFIDENCE
+            </div>
+          </div>
+
+          <!-- Resolution stamp -->
+          <div class="res-stamp font-mono" aria-label="Resolution">
+            <span>1080p</span><span>30 FPS</span>
+          </div>
+
+          <!-- Mini radar in feed -->
+          <div class="feed-radar" aria-hidden="true">
+            <svg viewBox="0 0 80 80" width="80" height="80">
+              <circle cx="40" cy="40" r="38" fill="none" stroke="#00f5ff22" stroke-width="1"/>
+              <circle cx="40" cy="40" r="28" fill="none" stroke="#00f5ff22" stroke-width="1"/>
+              <circle cx="40" cy="40" r="18" fill="none" stroke="#00f5ff33" stroke-width="1"/>
+              <circle cx="40" cy="40" r="8"  fill="none" stroke="#00f5ff55" stroke-width="1"/>
+              <line x1="2" y1="40" x2="78" y2="40" stroke="#00f5ff22" stroke-width="0.8"/>
+              <line x1="40" y1="2" x2="40" y2="78" stroke="#00f5ff22" stroke-width="0.8"/>
+              <!-- Sweep -->
+              <path id="feed-radar-sweep" d="M40,40 L78,40 A38,38,0,0,0,40,2 Z" fill="url(#radarGrad)" opacity="0.5">
+                <animateTransform attributeName="transform" type="rotate" from="0 40 40" to="360 40 40" dur="3s" repeatCount="indefinite"/>
+              </path>
+              <defs>
+                <radialGradient id="radarGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#00f5ff" stop-opacity="0.6"/>
+                  <stop offset="100%" stop-color="#00f5ff" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+              <!-- Blips -->
+              <circle cx="58" cy="28" r="3" fill="#ff2020" opacity="0.9">
+                <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.2s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="30" cy="55" r="2" fill="#39ff14" opacity="0.8">
+                <animate attributeName="opacity" values="0.8;0.1;0.8" dur="1.8s" repeatCount="indefinite"/>
+              </circle>
+            </svg>
+          </div>
+        </div><!-- /feed-container -->
+
+        <!-- Right-side scale bar -->
+        <div class="scale-bar" aria-hidden="true">
+          <span>30</span><span>20</span><span>10</span><span>0</span>
+          <div class="scale-arrow"></div>
+          <span>-10</span><span>-20</span><span>-30</span>
+        </div>
+      </div><!-- /vision-panel -->
+
+      <!-- System Status Panel -->
+      <div class="sysstatus-panel" id="sysstatus-panel">
+        <div class="sysstatus-header">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#00f5ff" stroke-width="1.8">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          <span class="sysstatus-title font-orbitron">SYSTEM STATUS</span>
+        </div>
+
+        <div class="sysstatus-content">
+          <!-- Rover Image -->
+          <div class="rover-img-wrap">
+            <img src="assets/rover_robot.png" alt="Autonix Rover Robot" class="rover-img" id="rover-img" />
+            <div class="rover-glow-ring" aria-hidden="true"></div>
+          </div>
+
+          <!-- Status Icons Grid -->
+          <div class="status-icons-grid">
+
+            <div class="status-icon-item" id="si-camera">
+              <div class="si-icon-wrap si-active">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M23 7 16 12 23 17V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
+                </svg>
+              </div>
+              <span class="si-label font-rajdhani">CAMERA</span>
+              <span class="si-check" aria-label="Online">✔</span>
+            </div>
+
+            <div class="status-icon-item" id="si-radar">
+              <div class="si-icon-wrap si-active">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/>
+                  <line x1="12" y1="12" x2="20" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <span class="si-label font-rajdhani">RADAR</span>
+              <span class="si-check" aria-label="Online">✔</span>
+            </div>
+
+            <div class="status-icon-item" id="si-ext">
+              <div class="si-icon-wrap si-active">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
+                  <path d="M12 12v9"/><path d="m8 17 4 4 4-4"/>
+                </svg>
+              </div>
+              <span class="si-label font-rajdhani">EXTINGUISHER</span>
+              <span class="si-check" aria-label="Online">✔</span>
+            </div>
+
+            <div class="status-icon-item" id="si-acoustic">
+              <div class="si-icon-wrap si-active">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+              </div>
+              <span class="si-label font-rajdhani">ACOUSTIC SYS</span>
+              <span class="si-check" aria-label="Online">✔</span>
+            </div>
+
+            <div class="status-icon-item" id="si-motors">
+              <div class="si-icon-wrap si-active">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+                  <line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>
+                </svg>
+              </div>
+              <span class="si-label font-rajdhani">MOTORS</span>
+              <span class="si-check" aria-label="Online">✔</span>
+            </div>
+
+            <div class="status-icon-item" id="si-telem">
+              <div class="si-icon-wrap si-active">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+              </div>
+              <span class="si-label font-rajdhani">TELEMETRY</span>
+              <span class="si-check" aria-label="Online">✔</span>
+            </div>
+
+          </div><!-- /status-icons-grid -->
+
+          <!-- Connectivity Footer -->
+          <div class="connectivity-row">
+            <div class="conn-item" id="conn-wifi">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#39ff14" stroke-width="1.8">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="#39ff14"/>
+              </svg>
+              <span class="conn-label font-rajdhani">WIFI<br/><span class="conn-status">STRONG</span></span>
+            </div>
+            <div class="conn-item" id="conn-telegram">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#1a6fff" stroke-width="1.8">
+                <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+              <span class="conn-label font-rajdhani">TELEGRAM<br/><span class="conn-status">CONNECTED</span></span>
+            </div>
+            <div class="conn-item" id="conn-server">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#00f5ff" stroke-width="1.8">
+                <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/>
+                <line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+              </svg>
+              <span class="conn-label font-rajdhani">SERVER<br/><span class="conn-status">ONLINE</span></span>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /sysstatus-panel -->
+
+    </section><!-- /center-column -->
+
+    <!-- ─────────── RIGHT COLUMN: LOGS & CONTROLS ─────────── -->
+    <aside class="right-column" id="right-col" aria-label="Alerts and Controls">
+
+      <!-- Alerts & Action Log -->
+      <div class="log-panel" id="log-panel">
+        <div class="log-header">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ff2020" stroke-width="1.8" class="bell-icon">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="log-title font-orbitron">ALERTS &amp; ACTION LOG</span>
+        </div>
+        <div class="log-body" id="log-body" role="log" aria-live="polite" aria-atomic="false">
+          <!-- Entries injected by JS -->
+        </div>
+        <div class="log-cursor font-mono" aria-hidden="true">&gt; <span class="cursor-blink">_</span></div>
+      </div>
+
+      <!-- Emergency Stop Button -->
+      <button class="btn-emergency" id="btn-emergency" aria-label="Emergency Stop">
+        <div class="btn-emergency-inner">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span class="btn-label font-orbitron">EMERGENCY STOP</span>
+        </div>
+        <div class="btn-emergency-stripes" aria-hidden="true"></div>
+      </button>
+
+      <!-- Manual Override Button -->
+      <button class="btn-override" id="btn-override" aria-label="Manual Override">
+        <div class="btn-override-inner">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span class="btn-label font-orbitron">MANUAL OVERRIDE</span>
+        </div>
+      </button>
+
+    </aside><!-- /right-column -->
+
+  </main><!-- /dashboard-grid -->
+
+  <!-- Emergency Stop Modal -->
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-label="Emergency Stop Confirmation" hidden>
+    <div class="modal-box">
+      <div class="modal-icon">⛔</div>
+      <h2 class="modal-title font-orbitron">EMERGENCY STOP ENGAGED</h2>
+      <p class="modal-body font-rajdhani">All motors halted. Awaiting operator clearance.</p>
+      <button class="modal-close font-orbitron" id="modal-close">ACKNOWLEDGE</button>
+    </div>
+  </div>
+
+  <!-- Override Modal -->
+  <div class="modal-overlay modal-override" id="modal-override" role="dialog" aria-modal="true" aria-label="Manual Override" hidden>
+    <div class="modal-box modal-box--blue">
+      <div class="modal-icon">&#128377;&#65039;</div>
+      <h2 class="modal-title font-orbitron">MANUAL OVERRIDE ACTIVE</h2>
+      <p class="modal-body font-rajdhani">Autonomous systems suspended. Open the remote controller on your phone:</p>
+      <!-- QR Code — scan with phone to open remote controller -->
+      <img
+        src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=http://172.168.18.224:5000/remote&bgcolor=0a0a1a&color=00ffff"
+        alt="Scan to open Autonix Remote Controller"
+        width="150" height="150"
+        style="
+          display:block;
+          margin:0 auto 14px;
+          border:2px solid #00ffff;
+          border-radius:8px;
+          box-shadow:0 0 10px #00ffff, 0 0 24px #00ffff44;
+        "
+      />
+      <!-- Remote URL display -->
+      <div id="remote-url-box" style="
+        background:#00000066;border:1px solid #1a6fff66;border-radius:6px;
+        padding:10px 14px;margin:10px 0 16px;font-family:'Share Tech Mono',monospace;
+        font-size:0.72rem;color:#00f5ff;letter-spacing:0.06em;word-break:break-all;
+        text-shadow:0 0 6px #00f5ff66;
+      " id="remote-url-text">http://172.168.18.224:5000/remote</div>
+      <p class="modal-body font-rajdhani" style="font-size:0.72rem;color:#ffffff66;margin-bottom:16px;">
+        Use the D-Pad to drive the rover manually.
+      </p>
+      <button class="modal-close modal-close--green font-orbitron" id="modal-override-close">&#9654; RESUME AUTONOMY</button>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

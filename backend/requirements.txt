@@ -1,0 +1,26 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Autonix — Backend Dependencies
+# Install with:  pip install -r requirements.txt
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Web framework & CORS
+flask==3.0.3
+flask-cors==4.0.1
+
+# Computer Vision (stream capture & frame manipulation)
+opencv-python==4.10.0.84
+
+# AI / YOLOv8 inference engine
+ultralytics==8.2.48
+
+# NumPy (required by both OpenCV and Ultralytics)
+numpy==1.26.4
+
+# HTTP requests (used for ESP32-CAM MJPEG stream fetch)
+requests==2.32.3
+
+# Threading / concurrency utilities (stdlib, no install needed)
+# threading, queue, time — all built-in
+
+# Optional: faster JPEG encoding (install if available, gracefully skipped)
+# Pillow==10.3.0
